@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>وكيل الحماية الذكي | Knowledge-Based AI Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080A0F;
+      --surface: #111520;
+      --surface-2: #171D2B;
+      --border: #232C3F;
+      --text: #E6EDF3;
+      --muted: #8B97AD;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --green: #10B981;
+      --amber: #E8A000;
+      --red: #DA3633;
+      --radius: 12px;
+      --font-ar: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ar);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: rgba(37, 99, 235, 0.16);
+      color: #60A5FA;
+      border: 1px solid rgba(37, 99, 235, 0.4);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .badge.live {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34D399;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font-ar);
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tab-btn:hover { border-color: var(--primary); color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: none;
+    }
+    .tab-btn.has-live .tab-dot { display: inline-block; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 20px;
+    }
+    @media (max-width: 880px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mono { font-family: var(--font-mono); direction: ltr; unicode-bidi: embed; }
+
+    /* Form & Sensors */
+    .input-group { margin-bottom: 16px; }
+    .input-group label {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .text-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      direction: ltr;
+    }
+    .text-input:focus { outline: none; border-color: var(--primary); }
+
+    .sensor-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .sensor-item:hover { border-color: #364563; }
+    .sensor-info strong { display: block; font-size: 0.92rem; }
+    .sensor-info span { font-size: 0.78rem; color: var(--muted); }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #2A3449;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      right: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--primary); }
+    .switch input:checked + .slider::before { transform: translateX(-22px); }
+
+    /* Presets */
+    .presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .preset-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: var(--font-ar);
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-align: right;
+      transition: 0.15s;
+    }
+    .preset-btn:hover { border-color: var(--primary); background: rgba(37,99,235,0.12); }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 9px;
+      font-family: var(--font-ar);
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-sm {
+      background: rgba(37, 99, 235, 0.2);
+      color: #93C5FD;
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-family: var(--font-ar);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-sm:hover { background: rgba(37, 99, 235, 0.35); }
+
+    .btn-danger-outline {
+      background: transparent;
+      color: #F87171;
+      border: 1px solid rgba(218, 54, 51, 0.5);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-family: var(--font-ar);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-danger-outline:hover { background: rgba(218, 54, 51, 0.15); }
+
+    /* Decision Banner */
+    .decision-box {
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 16px;
+    }
+    .decision-box.safe { border-color: var(--green); background: rgba(16, 185, 129, 0.1); }
+    .decision-box.warning { border-color: var(--amber); background: rgba(232, 160, 0, 0.12); }
+    .decision-box.danger { border-color: var(--red); background: rgba(218, 54, 51, 0.14); }
+    .decision-box.critical { border-color: #EF4444; background: rgba(153, 27, 27, 0.35); }
+
+    .decision-action {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Trace Steps */
+    .trace-step {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-right: 3px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+    }
+    .trace-formula {
+      font-family: var(--font-mono);
+      color: #60A5FA;
+      font-size: 0.84rem;
+      direction: ltr;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      margin-left: 6px;
+      background: rgba(37,99,235,0.2);
+      color: #93C5FD;
+    }
+    .pill.model { background: rgba(16,185,129,0.2); color: #34D399; }
+    .pill.non-model { background: rgba(218,54,51,0.2); color: #F87171; }
+    .pill.neutral { background: rgba(139,151,173,0.16); color: var(--muted); }
+    .pill.active-tag { background: var(--primary); color: #fff; font-family: var(--font-ar); }
+
+    /* Working Memory Grid in KB tab */
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .fact-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .fact-chip.is-true {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .fact-chip.is-derived-true {
+      border-color: rgba(232, 160, 0, 0.65);
+      background: rgba(232, 160, 0, 0.1);
+    }
+    .fact-chip .f-name { font-size: 0.82rem; color: var(--muted); display: block; }
+    .fact-chip .f-sym { font-family: var(--font-mono); font-weight: 600; font-size: 0.88rem; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 600; }
+    td.text-right, th.text-right { text-align: right; }
+
+    tr.row-fired {
+      background: rgba(16, 185, 129, 0.11);
+    }
+    tr.row-active-interp {
+      background: rgba(37, 99, 235, 0.22);
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+
+    .live-banner {
+      background: rgba(37, 99, 235, 0.14);
+      border: 1px solid rgba(37, 99, 235, 0.5);
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-card .num { font-family: var(--font-mono); font-size: 1.4rem; font-weight: 700; }
+    .stat-card .lbl { font-size: 0.8rem; color: var(--muted); }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: var(--font-ar);
+      font-size: 0.84rem;
+    }
+    .filter-btn.active { border-color: var(--primary); color: #fff; background: rgba(37,99,235,0.25); }
+
+    .peas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .peas-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .peas-card h3 { color: #60A5FA; font-size: 0.96rem; margin-bottom: 10px; }
+    .peas-card ul { list-style: none; padding: 0; font-size: 0.86rem; }
+    .peas-card li {
+      padding: 6px 9px;
+      border-radius: 7px;
+      margin-bottom: 6px;
+      border: 1px solid transparent;
+      background: rgba(8, 10, 15, 0.45);
+    }
+    .peas-card li.peas-active {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.14);
+      color: #fff;
+      font-weight: 600;
+    }
+    .peas-card li.peas-active-action {
+      border-color: var(--primary);
+      background: rgba(37, 99, 235, 0.22);
+      color: #fff;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>
+          وكيل الحماية الذكي للخوادم
+          <span class="badge">Knowledge-Based + Model-Based</span>
+        </h1>
+        <p>الاستدلال المنطقي بمنطق الفرضيات (Propositional Logic &amp; Modus Ponens) مع ذاكرة داخلية</p>
+      </div>
+      <div class="badge live" id="liveStatusBadge">جاهز للتشغيل • Standby</div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="btn-console" onclick="switchTab('console', this)">
+        1. لوحة التشغيل والاستدلال
+      </button>
+      <button class="tab-btn" id="btn-kb" onclick="switchTab('kb', this)">
+        <span class="tab-dot"></span>2. قاعدة المعرفة (KB)
+      </button>
+      <button class="tab-btn" id="btn-truth" onclick="switchTab('truth', this)">
+        <span class="tab-dot"></span>3. جدول الحقيقة والنماذج
+      </button>
+      <button class="tab-btn" id="btn-peas" onclick="switchTab('peas', this)">
+        <span class="tab-dot"></span>4. توصيف PEAS والبيئة
+      </button>
+    </div>
+
+    <!-- TAB 1: CONSOLE -->
+    <section id="tab-console" class="tab-panel active">
+      <div class="grid-2">
+        <!-- Left: Sensors -->
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>المستشعرات والمدركات (Percepts)</span>
+              <span class="badge">Sensors</span>
+            </div>
+
+            <div class="input-group">
+              <label for="sourceIp">عنوان الـ IP المصدر (لتتبع الذاكرة الداخلية):</label>
+              <input id="sourceIp" class="text-input" type="text" value="192.168.1.50" />
+            </div>
+
+            <div style="font-size:0.84rem; color:var(--muted); margin-bottom:8px;">سيناريوهات جاهزة للتجربة السريعة:</div>
+            <div class="presets">
+              <button class="preset-btn" onclick="applyPreset('10.0.0.5', true, false, true, true)">🟢 صيانة مجدولة</button>
+              <button class="preset-btn" onclick="applyPreset('185.22.14.9', true, true, false, false)">🟡 محاولة Brute Force</button>
+              <button class="preset-btn" onclick="applyPreset('45.33.12.88', true, true, true, false)">🔴 اختراق ملفات حساسة</button>
+              <button class="preset-btn" onclick="applyPreset('192.168.1.10', false, false, false, false)">⚪ نشاط عادي سليم</button>
+            </div>
+
+            <label class="sensor-item">
+              <div class="sensor-info">
+                <strong><span class="mono">F</span> — محاولات دخول فاشلة متكررة</strong>
+                <span>Failed Logins Detected</span>
+              </div>
+              <span class="switch"><input type="checkbox" id="toggleF" /><span class="slider"></span></span>
+            </label>
+
+            <label class="sensor-item">
+              <div class="sensor-info">
+                <strong><span class="mono">U</span> — اتصال من عنوان IP غير معروف</strong>
+                <span>Unknown Source IP</span>
+              </div>
+              <span class="switch"><input type="checkbox" id="toggleU" /><span class="slider"></span></span>
+            </label>
+
+            <label class="sensor-item">
+              <div class="sensor-info">
+                <strong><span class="mono">C</span> — محاولة وصول لملفات حساسة</strong>
+                <span>Critical Files Access</span>
+              </div>
+              <span class="switch"><input type="checkbox" id="toggleC" /><span class="slider"></span></span>
+            </label>
+
+            <label class="sensor-item">
+              <div class="sensor-info">
+                <strong><span class="mono">M</span> — وقت صيانة مجدول</strong>
+                <span>Scheduled Maintenance Window</span>
+              </div>
+              <span class="switch"><input type="checkbox" id="toggleM" /><span class="slider"></span></span>
+            </label>
+
+            <button class="btn-primary" onclick="evaluateAgent()">تشغيل آلة الاستدلال واتخاذ القرار</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>الذاكرة الداخلية للوكيل (Internal State)</span>
+              <button class="btn-danger-outline" onclick="resetMemory()">تصفير الذاكرة والجلسة</button>
+            </div>
+            <div id="memoryContainer" style="font-size:0.86rem; color:var(--muted);">
+              لا توجد عناوين مسجلة في الذاكرة بعد.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Inference & Decision -->
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>القرار النهائي ومسار التفكير (Reasoning Trace)</span>
+              <span class="badge">Modus Ponens</span>
+            </div>
+
+            <div id="decisionContainer" class="decision-box">
+              <div style="color:var(--muted); text-align:center; padding:12px 0;">
+                اختر المدركات أو أحد السيناريوهات الجاهزة ثم اضغط <strong>"تشغيل آلة الاستدلال"</strong>.
+              </div>
+            </div>
+
+            <div id="derivedContainer" style="margin-bottom:14px;"></div>
+            <div id="traceContainer"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>سجل القرارات المباشر (سجل الجلسة)</span>
+              <span class="badge">In-Memory Log</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الوقت</th>
+                    <th>المصدر IP</th>
+                    <th>المدركات (F,U,C,M)</th>
+                    <th>القرار</th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody">
+                  <tr><td colspan="4" style="color:var(--muted);">لم يتم تنفيذ أي دورة إدراك وفعل بعد.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KNOWLEDGE BASE -->
+    <section id="tab-kb" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>حالة الفرضيات الحالية في قاعدة المعرفة (Working Memory)</span>
+          <span class="badge live" id="kbLiveTag">بانتظار تشغيل تجربة</span>
+        </div>
+        <div id="factsGrid" class="facts-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>قواعد الاستدلال المنطقي (Production &amp; Propositional Rules)</span>
+          <span class="badge">Modus Ponens Rules</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الرمز</th>
+                <th class="text-right">اسم القاعدة</th>
+                <th>الصيغة المنطقية</th>
+                <th>الحالة في آخر تجربة</th>
+                <th class="text-right">التفسير</th>
+              </tr>
+            </thead>
+            <tbody id="rulesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRUTH TABLE -->
+    <section id="tab-truth" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>جدول الحقيقة والنماذج (Truth Table &amp; Models)</span>
+          <span id="kbFormula" class="badge mono"></span>
+        </div>
+
+        <div id="activeInterpBanner" style="display:none;" class="live-banner">
+          <div id="activeInterpText"></div>
+          <button class="btn-sm" onclick="scrollToActiveInterp()">الانتقال إلى السطر المطابق ↓</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="num" id="statTotal">32</div>
+            <div class="lbl">إجمالي التفسيرات (2⁵)</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" style="color:var(--green);" id="statModels">16</div>
+            <div class="lbl">نماذج صالحة (Models)</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" style="color:var(--red);" id="statNonModels">16</div>
+            <div class="lbl">تفسيرات مخالفة</div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <button class="filter-btn active" id="flt-all" onclick="filterTruth('all', this)">عرض الكل (32)</button>
+          <button class="filter-btn" id="flt-models" onclick="filterTruth('models', this)">النماذج الصالحة فقط (16)</button>
+          <button class="filter-btn" id="flt-non" onclick="filterTruth('non-models', this)">المخالفة فقط (16)</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التفسير</th>
+                <th>F</th>
+                <th>U</th>
+                <th>C</th>
+                <th>M</th>
+                <th>T (تهديد)</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="truthBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PEAS & ENVIRONMENT -->
+    <section id="tab-peas" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>توصيف بيئة المهمة باستخدام نموذج PEAS</span>
+          <span class="badge live" id="peasLiveTag">يتم تظليل المستشعرات والمشغّلات النشطة تلقائياً</span>
+        </div>
+        <div id="peasGrid" class="peas-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">تصنيف بيئة عمل الوكيل وفق الأبعاد السبعة (AIMA)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="text-right">البُعد</th>
+                <th class="text-right">التصنيف</th>
+                <th class="text-right">التعليل</th>
+              </tr>
+            </thead>
+            <tbody id="envBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let infoCache = null;
+    let truthRowsCache = [];
+    let currentFilter = "all";
+    let lastDecision = null;
+    let activeInterpId = null;
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("decisionContainer");
+      box.className = "decision-box danger";
+      box.innerHTML = `<strong>تعذّر الاتصال بالوكيل:</strong> ${msg}`;
+    }
+
+    function applyPreset(ip, f, u, c, m) {
+      document.getElementById("sourceIp").value = ip;
+      document.getElementById("toggleF").checked = f;
+      document.getElementById("toggleU").checked = u;
+      document.getElementById("toggleC").checked = c;
+      document.getElementById("toggleM").checked = m;
+      evaluateAgent();
+    }
+
+    async function evaluateAgent() {
+      if (window.location.protocol === "file:") {
+        showError("لا تفتح ملف index.html مباشرة! شغّل python server.py من الطرفية وافتح الرابط http://127.0.0.1:8000");
+        return;
+      }
+      try {
+        const payload = {
+          source_ip: document.getElementById("sourceIp").value,
+          F: document.getElementById("toggleF").checked,
+          U: document.getElementById("toggleU").checked,
+          C: document.getElementById("toggleC").checked,
+          M: document.getElementById("toggleM").checked,
+        };
+        const res = await fetch("/api/evaluate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error("Server returned status " + res.status);
+        const data = await res.json();
+
+        lastDecision = data.decision;
+        renderDecision(lastDecision);
+        renderMemory(data.memory);
+        renderHistory(data.history);
+
+        // تحديث جميع التبويبات الأخرى حياً لتعكس التجربة الحالية
+        renderKBTab();
+        renderTruthTab();
+        renderPEASTab();
+        updateLiveIndicators(true);
+      } catch (err) {
+        showError("تأكد أن ملف server.py ما زال يعمل في الخلفية. (" + err.message + ")");
+      }
+    }
+
+    function updateLiveIndicators(isActive) {
+      const badge = document.getElementById("liveStatusBadge");
+      ["btn-kb", "btn-truth", "btn-peas"].forEach(id => {
+        document.getElementById(id).classList.toggle("has-live", isActive);
+      });
+      if (isActive && lastDecision) {
+        badge.textContent = `آخر قرار: ${lastDecision.action} (${lastDecision.source_ip})`;
+      } else {
+        badge.textContent = "جاهز للتشغيل • Standby";
+      }
+    }
+
+    function renderDecision(d) {
+      const box = document.getElementById("decisionContainer");
+      box.className = "decision-box " + d.severity;
+      box.innerHTML = `
+        <div class="decision-action">
+          <span>القرار: ${d.action_label}</span>
+          <span class="badge mono">${d.action}</span>
+        </div>
+        <div style="font-size:0.9rem;">${d.summary}</div>
+      `;
+
+      const derivedDiv = document.getElementById("derivedContainer");
+      if (d.derived_facts.length > 0) {
+        derivedDiv.innerHTML =
+          `<div style="font-size:0.84rem; color:var(--muted); margin-bottom:6px;">الحقائق المستنتجة تلقائياً:</div>` +
+          d.derived_facts.map(f => `<span class="pill">${f} = True</span>`).join("");
+      } else {
+        derivedDiv.innerHTML = `<div style="font-size:0.84rem; color:var(--muted);">لم تُشتق أي حقائق تهديد أو اشتباه.</div>`;
+      }
+
+      const traceDiv = document.getElementById("traceContainer");
+      if (d.reasoning_trace.length > 0) {
+        traceDiv.innerHTML =
+          `<div style="font-size:0.84rem; color:var(--muted); margin-bottom:8px;">خطوات الاستدلال (Forward Chaining / Modus Ponens):</div>` +
+          d.reasoning_trace.map(s => `
+            <div class="trace-step">
+              <div><strong>الخطوة ${s.step_number} [${s.rule_id}]:</strong> <span class="trace-formula">${s.formula}</span></div>
+              <div style="color:var(--muted); font-size:0.84rem;">${s.explanation} ⟵ استنتاج <strong class="mono">${s.derived_fact} = True</strong></div>
+            </div>
+          `).join("");
+      } else {
+        traceDiv.innerHTML = `
+          <div class="trace-step" style="border-right-color: var(--green);">
+            لم تنطبق أي قاعدة تهديد أو اشتباه على المدركات الحالية، لذا طبّق الوكيل القاعدة الافتراضية الآمنة (<span class="mono">Allow</span>).
+          </div>`;
+      }
+    }
+
+    function renderMemory(memory) {
+      const el = document.getElementById("memoryContainer");
+      const entries = Object.entries(memory);
+      if (entries.length === 0) {
+        el.innerHTML = "لا توجد عناوين مسجلة في الذاكرة بعد.";
+        return;
+      }
+      el.innerHTML = entries.map(([ip, info]) => `
+        <div style="display:flex; justify-content:space-between; padding:7px 10px; background:var(--bg); border:1px solid var(--border); border-radius:8px; margin-bottom:6px;">
+          <span class="mono">${ip}</span>
+          <span>تهديدات مسجلة: <strong style="color:${info.threat_count > 0 ? '#F87171' : '#34D399'}">${info.threat_count}</strong> | آخر قرار: <span class="mono">${info.last_action}</span></span>
+        </div>
+      `).join("");
+    }
+
+    function renderHistory(history) {
+      const tbody = document.getElementById("historyBody");
+      if (!history || history.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">لم يتم تنفيذ أي دورة إدراك وفعل بعد.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = history.map(h => {
+        const p = h.percepts;
+        const bits = `${p.F ? 'T' : 'F'}, ${p.U ? 'T' : 'F'}, ${p.C ? 'T' : 'F'}, ${p.M ? 'T' : 'F'}`;
+        return `
+          <tr>
+            <td class="mono">${h.timestamp.split(" ")[1]}</td>
+            <td class="mono">${h.source_ip}</td>
+            <td class="mono">${bits}</td>
+            <td><span class="pill ${h.action === 'Allow' ? 'model' : 'non-model'}">${h.action}</span></td>
+          </tr>`;
+      }).join("");
+    }
+
+    /* TAB 2: Live Knowledge Base */
+    function renderKBTab() {
+      if (!infoCache) return;
+
+      const currentFacts = {};
+      if (lastDecision) {
+        currentFacts.F = lastDecision.percepts.F;
+        currentFacts.U = lastDecision.percepts.U;
+        currentFacts.C = lastDecision.percepts.C;
+        currentFacts.M = lastDecision.percepts.M;
+        currentFacts.PriorThreat = lastDecision.prior_threats > 0;
+        ["Suspicious", "SensitiveAccess", "Threat", "RepeatOffender"].forEach(sym => {
+          currentFacts[sym] = lastDecision.derived_facts.includes(sym);
+        });
+      }
+
+      document.getElementById("kbLiveTag").textContent = lastDecision
+        ? `محدّث لآخر تجربة (${lastDecision.source_ip})`
+        : "بانتظار تشغيل تجربة";
+
+      document.getElementById("factsGrid").innerHTML = Object.entries(infoCache.propositions).map(([sym, meta]) => {
+        const hasVal = lastDecision !== null;
+        const val = hasVal ? Boolean(currentFacts[sym]) : null;
+        let cls = "fact-chip";
+        if (val === true) cls += (meta.type === "derived" ? " is-derived-true" : " is-true");
+        const pillHtml = !hasVal
+          ? `<span class="pill neutral">—</span>`
+          : (val ? `<span class="pill model">True</span>` : `<span class="pill neutral">False</span>`);
+        return `
+          <div class="${cls}">
+            <div>
+              <span class="f-sym">${sym}</span>
+              <span class="f-name">${meta.name}</span>
+            </div>
+            ${pillHtml}
+          </div>`;
+      }).join("");
+
+      const firedIds = new Set(lastDecision ? lastDecision.reasoning_trace.map(s => s.rule_id) : []);
+      document.getElementById("rulesBody").innerHTML = infoCache.rules.map(r => {
+        const fired = firedIds.has(r.rule_id);
+        const statusCell = !lastDecision
+          ? `<span class="pill neutral">بانتظار التشغيل</span>`
+          : (fired
+              ? `<span class="pill model">✓ طُبّقت الآن</span>`
+              : `<span class="pill neutral">لم تنطبق</span>`);
+        return `
+          <tr class="${fired ? 'row-fired' : ''}">
+            <td class="mono"><strong>${r.rule_id}</strong></td>
+            <td class="text-right">${r.name}</td>
+            <td class="mono" style="color:#60A5FA;">${r.formula}</td>
+            <td>${statusCell}</td>
+            <td class="text-right" style="color:var(--muted);">${r.explanation}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    /* TAB 3: Live Truth Table */
+    function filterTruth(mode, btn) {
+      currentFilter = mode;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderTruthTab();
+    }
+
+    function renderTruthTab() {
+      activeInterpId = null;
+      const banner = document.getElementById("activeInterpBanner");
+
+      if (lastDecision) {
+        const p = lastDecision.percepts;
+        const tVal = lastDecision.derived_facts.includes("Threat");
+        const matched = truthRowsCache.find(
+          r => r.F === p.F && r.U === p.U && r.C === p.C && r.M === p.M && r.T === tVal
+        );
+        if (matched) {
+          activeInterpId = matched.id;
+          banner.style.display = "flex";
+          document.getElementById("activeInterpText").innerHTML =
+            `التجربة الحالية تطابق التفسير <strong class="mono">${matched.id}</strong>: ` +
+            `<span class="mono">(F=${p.F?'T':'F'}, U=${p.U?'T':'F'}, C=${p.C?'T':'F'}, M=${p.M?'T':'F'}, T=${tVal?'T':'F'})</span> ` +
+            `⟵ <span class="pill model">نموذج صالح يحقق قاعدة المعرفة ✓</span>`;
+        }
+      } else {
+        banner.style.display = "none";
+      }
+
+      let rows = truthRowsCache;
+      if (currentFilter === "models") rows = rows.filter(r => r.is_model);
+      if (currentFilter === "non-models") rows = rows.filter(r => !r.is_model);
+
+      const fmt = v => v ? '<strong style="color:#34D399">T</strong>' : '<span style="color:#64748B">F</span>';
+      document.getElementById("truthBody").innerHTML = rows.map(r => {
+        const isCurrent = r.id === activeInterpId;
+        return `
+          <tr id="interp-${r.id}" class="${isCurrent ? 'row-active-interp' : ''}">
+            <td class="mono"><strong>${r.id}</strong>${isCurrent ? ' <span class="pill active-tag">الحالة الحالية</span>' : ''}</td>
+            <td class="mono">${fmt(r.F)}</td>
+            <td class="mono">${fmt(r.U)}</td>
+            <td class="mono">${fmt(r.C)}</td>
+            <td class="mono">${fmt(r.M)}</td>
+            <td class="mono">${fmt(r.T)}</td>
+            <td><span class="pill ${r.is_model ? 'model' : 'non-model'}">${r.is_model ? 'نموذج (Model)' : 'ليس نموذجاً'}</span></td>
+          </tr>`;
+      }).join("");
+    }
+
+    function scrollToActiveInterp() {
+      if (!activeInterpId) return;
+      if (currentFilter === "non-models") {
+        filterTruth("all", document.getElementById("flt-all"));
+      }
+      const row = document.getElementById("interp-" + activeInterpId);
+      if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    /* TAB 4: Live PEAS */
+    function renderPEASTab() {
+      if (!infoCache) return;
+      const labels = {
+        P: "P — معيار الأداء (Performance)",
+        E: "E — البيئة (Environment)",
+        A: "A — المشغلات (Actuators)",
+        S: "S — المستشعرات (Sensors)",
+      };
+
+      document.getElementById("peasGrid").innerHTML = Object.entries(infoCache.peas).map(([k, items]) => {
+        const listHtml = items.map(item => {
+          let cls = "";
+          if (lastDecision) {
+            if (k === "A" && item.startsWith(lastDecision.action)) {
+              cls = "peas-active-action";
+            }
+            if (k === "S") {
+              if (item.includes("(F)") && lastDecision.percepts.F) cls = "peas-active";
+              if (item.includes("(U)") && lastDecision.percepts.U) cls = "peas-active";
+              if (item.includes("(C)") && lastDecision.percepts.C) cls = "peas-active";
+              if (item.includes("(M)") && lastDecision.percepts.M) cls = "peas-active";
+            }
+          }
+          const tag = cls === "peas-active-action"
+            ? ' <span class="pill active-tag">مُنفّذ الآن</span>'
+            : (cls === "peas-active" ? ' <span class="pill model">نشط</span>' : '');
+          return `<li class="${cls}">${item}${tag}</li>`;
+        }).join("");
+
+        return `
+          <div class="peas-card">
+            <h3>${labels[k]}</h3>
+            <ul>${listHtml}</ul>
+          </div>`;
+      }).join("");
+
+      document.getElementById("envBody").innerHTML = infoCache.environment.map(e => `
+        <tr>
+          <td class="text-right"><strong>${e.dimension}</strong></td>
+          <td class="text-right" style="color:#60A5FA;">${e.value}</td>
+          <td class="text-right" style="color:var(--muted);">${e.reason}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function resetMemory() {
+      try {
+        const res = await fetch("/api/reset-memory", { method: "POST" });
+        const data = await res.json();
+
+        lastDecision = null;
+        renderMemory(data.memory);
+        renderHistory(data.history);
+
+        ["toggleF", "toggleU", "toggleC", "toggleM"].forEach(id => {
+          document.getElementById(id).checked = false;
+        });
+
+        const box = document.getElementById("decisionContainer");
+        box.className = "decision-box";
+        box.innerHTML = `<div style="color:var(--muted); text-align:center; padding:12px 0;">تم تصفير الذاكرة والجلسة. اختر المدركات ثم اضغط <strong>"تشغيل آلة الاستدلال"</strong>.</div>`;
+        document.getElementById("derivedContainer").innerHTML = "";
+        document.getElementById("traceContainer").innerHTML = "";
+
+        renderKBTab();
+        renderTruthTab();
+        renderPEASTab();
+        updateLiveIndicators(false);
+      } catch (err) {
+        showError("تعذّر تصفير البيانات. (" + err.message + ")");
+      }
+    }
+
+    async function initDashboard() {
+      if (window.location.protocol === "file:") {
+        showError("لقد فتحت الصفحة كملف محلي (file://). شغّل الأمر python server.py ليفتح الرابط الصحيح تلقائياً.");
+        return;
+      }
+      try {
+        const [infoRes, truthRes] = await Promise.all([
+          fetch("/api/info"),
+          fetch("/api/truth-table"),
+        ]);
+        infoCache = await infoRes.json();
+        const truth = await truthRes.json();
+
+        truthRowsCache = truth.rows;
+        document.getElementById("kbFormula").textContent = truth.formula;
+        document.getElementById("statTotal").textContent = truth.total_interpretations;
+        document.getElementById("statModels").textContent = truth.models_count;
+        document.getElementById("statNonModels").textContent = truth.non_models_count;
+
+        renderKBTab();
+        renderTruthTab();
+        renderPEASTab();
+        renderMemory(infoCache.memory);
+        renderHistory(infoCache.history);
+      } catch (err) {
+        showError("فشل تحميل بيانات الوكيل من السيرفر. (" + err.message + ")");
+      }
+    }
+
+    initDashboard();
+  </script>
+</body>
+</html>
