@@ -465,6 +465,97 @@
       color: #fff;
       font-weight: 600;
     }
+    /* === Mobile & Responsive Fix === */
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    .grid-2 > * {
+      min-width: 0; /* يمنع الجداول والعناصر العريضة من توسيع الشاشة أفقياً */
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .trace-formula, .decision-box, .live-banner {
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    #memoryContainer > div {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 14px 12px 36px;
+      }
+      header {
+        padding-bottom: 14px;
+        margin-bottom: 14px;
+        gap: 10px;
+      }
+      .brand h1 {
+        font-size: 1.15rem;
+      }
+      .brand p {
+        font-size: 0.82rem;
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .tab-btn {
+        justify-content: center;
+        text-align: center;
+        padding: 9px 8px;
+        font-size: 0.82rem;
+      }
+      .card {
+        padding: 14px;
+        margin-bottom: 14px;
+      }
+      .card-title {
+        font-size: 0.96rem;
+      }
+      .presets {
+        grid-template-columns: 1fr;
+      }
+      .sensor-item {
+        padding: 10px 11px;
+        gap: 10px;
+      }
+      .sensor-info strong {
+        font-size: 0.85rem;
+      }
+      .decision-action {
+        font-size: 1.05rem;
+      }
+      .stats-row {
+        gap: 8px;
+      }
+      .stat-card {
+        padding: 10px 6px;
+      }
+      .stat-card .num {
+        font-size: 1.15rem;
+      }
+      .stat-card .lbl {
+        font-size: 0.72rem;
+      }
+      .facts-grid, .peas-grid {
+        grid-template-columns: 1fr;
+      }
+      table {
+        font-size: 0.78rem;
+      }
+      th, td {
+        padding: 7px 6px;
+      }
+    }
   </style>
 </head>
 <body>
